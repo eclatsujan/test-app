@@ -1395,3 +1395,115 @@ work progresses; it is not part of the original product spec.
 - Phase 4 UI: scoring screen, live score screen.
 - Phase 6: statistics + tournament standings (net run rate).
 - Phase 7: polish, analytics, crash reporting, store builds.
+
+---
+
+## 22. Remaining Work — Task Checklist
+
+Legend: `[x]` done · `[ ]` to do. Grouped by area; ordered roughly by the
+recommended build sequence.
+
+### 22.1 Domain — scoring engine (mostly done)
+
+- [x] Value objects / enums
+- [x] Sealed scoring events
+- [x] Stateless scoring rules
+- [x] Match / innings / batter / bowler / FoW / partnership entities
+- [x] Scoring engine `apply` + `replay`
+- [x] Score calculator (live score read-model)
+- [x] Scorecard builder (scorecard read-model)
+- [x] Unit tests for rotation, overs, extras, wickets, innings end, result, scorecard
+- [ ] `DeliveryCorrected` / edit-delivery event + correction records (audit trail)
+- [ ] Net run rate calculator (innings + tournament level)
+- [ ] Player career/aggregate stats calculator (batting, bowling, fielding)
+- [ ] Team stats + tournament standings (points, NRR) calculator
+- [ ] Handle bye/leg-bye combined with no-ball (needs multi-extra model)
+- [ ] Declarations / abandonment edge cases + super-over (future)
+
+### 22.2 Infrastructure — offline DB + sync (partial)
+
+- [x] SQLite wrapper + migrations
+- [x] Append-only event store with `client_event_id` dedup
+- [x] Event JSON codec
+- [x] Sync outbox + state transitions + in-flight recovery
+- [x] Sync engine (batched push, retry/backoff, status stream)
+- [x] Connectivity monitor
+- [x] Store + sync engine tests
+- [ ] Match snapshot cache table (fast resume without full replay)
+- [ ] Outbox for non-scoring mutations (teams, tournaments, matches)
+- [ ] Repository interfaces shared by local + remote sources
+
+### 22.3 Backend — Supabase
+
+- [ ] PostgreSQL schema for all tables in section 6
+- [ ] RLS policies per the section 5.3 rules + section 14 permissions matrix
+- [ ] Storage buckets (avatars, team-logos, tournament-assets, match-media)
+- [ ] Edge function: `sync-scoring-events` (batch + dedup + permission check)
+- [ ] Edge function: `finalise-match`
+- [ ] Edge function: `recalculate-scorecard`
+- [ ] Edge function: `generate-fixtures`
+- [ ] `match_live_scores` table/view for realtime
+- [ ] Realtime subscriptions (score, deliveries, match status)
+- [ ] Concrete `RemoteSyncApi` implementation calling `sync-scoring-events`
+- [ ] Supabase client wiring under `infrastructure/supabase/`
+- [ ] Seed / test data scripts
+
+### 22.4 App foundation (Phase 1)
+
+- [ ] `app/app.dart`, `app/router.dart`, `app/theme.dart`
+- [ ] Riverpod setup + provider scope + DI for engine/store/sync
+- [ ] `core/` modules: errors, network, storage, auth, permissions, utils
+- [ ] Environment config / secrets handling
+- [ ] App-wide error + loading/empty state widgets
+- [ ] Replace default counter `main.dart` + remove default widget test
+
+### 22.5 Auth (Phase 1)
+
+- [ ] Email sign up / log in / log out
+- [ ] Reset password
+- [ ] Update profile
+- [ ] Auth state + route guards
+- [ ] Login / Register / Forgot-password screens
+- [ ] Google / Apple login (later)
+
+### 22.6 Profiles & teams (Phase 2)
+
+- [ ] Player profiles CRUD (incl. unlinked profiles)
+- [ ] Create / edit team
+- [ ] Add / remove team members + assign roles + status
+- [ ] Team list, detail, squad screens
+- [ ] Player profile, stats, match-history screens
+
+### 22.7 Tournaments & matches (Phase 3)
+
+- [ ] Create / edit tournament + add/remove teams
+- [ ] Fixtures (manual + generated) and points table
+- [ ] Create match (optional tournament link), venue, overs
+- [ ] Select playing XI (captain/keeper/batting order)
+- [ ] Toss setup + start match
+- [ ] Tournament list/detail, fixtures, points-table screens
+
+### 22.8 Scoring & viewing UI (Phase 4)
+
+- [ ] Fast-input scoring screen (0/1/2/3/4/6, wide, no-ball, bye, leg-bye, wicket)
+- [ ] Undo / change batter / change bowler / end innings / match notes
+- [ ] Wire scoring UI → event store → engine → live read-models
+- [ ] Live score screen (all section 4.10 fields)
+- [ ] Scorecard screen (batting, bowling, extras, FoW, partnerships, result)
+- [ ] Match result screen
+- [ ] Sync status indicator for the scorer
+
+### 22.9 Statistics (Phase 6)
+
+- [ ] Persist player_match_stats / team_match_stats on match finalisation
+- [ ] Player career stats aggregation + leaderboards
+- [ ] Tournament standings (points + net run rate)
+
+### 22.10 Quality, testing & release (Phase 7)
+
+- [ ] Integration tests: team/player/match creation, sync, scorecard generation
+- [ ] Manual QA scenarios from section 17
+- [ ] Validation, loading/error states across screens
+- [ ] Analytics + crash reporting
+- [ ] App icons, splash, store metadata, release builds (iOS/Android)
+- [ ] CI: format + analyze + test on PRs
